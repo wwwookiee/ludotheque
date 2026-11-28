@@ -1,4 +1,5 @@
 ---
+description: "Couche données : seul accès à la base via @libsql/client, sans règle métier, SQL paramétré."
 paths:
   - "src/data/**"
 ---

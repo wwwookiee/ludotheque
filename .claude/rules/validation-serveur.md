@@ -1,4 +1,5 @@
 ---
+description: "Valider côté serveur toute saisie venue du client, même déjà contrôlée par le formulaire."
 paths:
   - "src/app/**"
   - "src/services/**"

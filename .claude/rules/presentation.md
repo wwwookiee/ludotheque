@@ -1,4 +1,5 @@
 ---
+description: "Couche présentation : passer par @/container, composants du design system, jetons du thème seulement."
 paths:
   - "src/app/**"
   - "src/components/**"
