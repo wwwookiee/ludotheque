@@ -76,6 +76,25 @@ Lance la commande de tests du projet (celle du manifeste, ou de `CLAUDE.md`). S'
 
 ## Supprimer `<nom>`
 
+Avant la suppression, ferme le serveur de dev lancé depuis ce worktree : sinon il reste orphelin et
+garde son port. Seulement les processus dont le dossier courant est dans le worktree, jamais par nom ou
+par port ; le port 3000 est laissé tranquille (serveur partagé). Au mieux, sans bloquer :
+
+```bash
+wt="$PWD/.claude/worktrees/<nom>"
+for pid in $(lsof -nP -iTCP -sTCP:LISTEN -t 2>/dev/null | sort -u); do
+  cwd=$(readlink -f "/proc/$pid/cwd" 2>/dev/null) || continue
+  case "$cwd" in "$wt"|"$wt"/*)
+    for p in $(lsof -nP -a -p "$pid" -iTCP -sTCP:LISTEN 2>/dev/null | awk 'NR>1{print $9}' | sed -E 's/.*:([0-9]+)$/\1/' | sort -u); do
+      if [ "$p" = 3000 ]; then echo "port 3000 exclu, pid $pid laissé actif"
+      else kill "$pid" 2>/dev/null && echo "serveur de dev fermé : pid $pid, port $p"; fi
+    done;;
+  esac
+done
+```
+
+Puis :
+
 ```bash
 git worktree remove .claude/worktrees/<nom>
 git branch -d <type>/<nom>
