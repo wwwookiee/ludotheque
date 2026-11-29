@@ -5,6 +5,8 @@ description: Écrit et vérifie les messages de commit au format Conventional Co
 
 # git-conventional · des commits lisibles
 
+Ce skill rédige et vérifie le message. Il ne committe pas : on ne committe que sur demande.
+
 ## Le format
 
 ```
@@ -34,8 +36,9 @@ description: Écrit et vérifie les messages de commit au format Conventional Co
 ## Les règles
 
 - Le type est l'un de ceux du tableau.
-- La portée est facultative, en minuscules : lettres, chiffres, tirets. Prends la couche touchée : `ui` (`src/app`, `src/components`), `games` (`src/services`), `data` (`src/data`), ou `deps`, `rules` (`.claude/`), `docs`.
-- La description commence par une minuscule, à l'impératif (« add », « ajoute »), sans point final, 100 caractères au plus.
+- La portée est facultative, en minuscules : lettres, chiffres, tirets. Prends la couche touchée : `ui` (`src/app`, `src/components`), `games` (`src/services`), `data` (`src/data`), `container` (`src/container.ts`), `config` (ESLint, Vitest, Next, scripts comme `db:push`), ou `deps`, `rules` (`.claude/`), `docs`.
+- Sous `.claude/` : `docs(rules)` pour le texte d'une règle, d'un agent ou d'un skill ; `chore(rules)` pour l'outillage (réglages, hooks).
+- La description commence par une minuscule, à l'impératif (« add », « ajoute »), sans point final. L'en-tête entier (type, portée et description) fait 100 caractères au plus.
 - Un changement qui casse la compatibilité : `!` après le type (`feat!:`) et un pied `BREAKING CHANGE:` qui dit quoi faire.
 - Un commit = un changement. Deux changements sans rapport : deux commits.
 
