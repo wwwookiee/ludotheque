@@ -48,3 +48,6 @@ local.db*
 # fichiers locaux Claude Code
 .claude/settings.local.json
 CLAUDE.local.md
+
+# worktrees Claude Code
+.claude/worktrees/
