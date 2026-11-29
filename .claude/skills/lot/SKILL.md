@@ -1,6 +1,6 @@
 ---
 name: lot
-description: Traiter un lot de lots.md selon le process du projet : vérifier qu'il est prêt, plan validé, TDD, revue avant PR, preuves, PR vers dev avec CI verte. Utiliser quand l'utilisateur tape « /lot N » ou demande de traiter un lot.
+description: Traiter un lot de lots.md selon le process du projet : vérifier qu'il est prêt, plan validé, TDD, revue avant PR, leçons du lot, preuves, PR vers dev avec CI verte. Utiliser quand l'utilisateur tape « /lot N » ou demande de traiter un lot.
 ---
 
 # lot · notre façon de développer un lot
@@ -28,6 +28,9 @@ Avant tout plan. Un point en échec : dis-le et propose la correction ; ne code 
 - Les tâches, couche par couche : présentation, service, données.
 - Pour chaque critère d'acceptation : le ou les tests qui le prouvent, et la couche testée.
 - Si un critère est flou ou impossible à tester, signale-le.
+- **Nouveau terrain** : le lot touche une librairie, un type de fichier ou une couche qu'aucune règle de
+  `.claude/rules/` ne couvre (ex. lot 7 : contrôle d'accès, `proxy.ts`) ? Mets dans le plan un brouillon
+  de règle, avec sa section « Comment vérifier », et l'ADR s'il y a un choix d'architecture.
 - STOP : attends ma validation du plan et des critères avant d'écrire.
 
 ## 4. Exécuter en TDD
@@ -53,11 +56,25 @@ Avant tout plan. Un point en échec : dis-le et propose la correction ; ne code 
   le lot. Ne le code pas ici.
 - Donne-moi la liste : corrigé, reporté (avec le numéro d'issue), écarté (avec la raison).
 
-## 7. Ouvrir la PR
+## 7. Leçons du lot
+Avant la PR, regarde ce qui a coincé pendant le lot :
+- un constat de revue (étape 6) qu'une règle aurait évité ;
+- une correction que je t'ai faite pendant le lot ;
+- un piège rencontré (outil, API, convention) ;
+- une erreur déjà vue dans une issue `relecture` d'un lot précédent.
+
+Propose **au plus deux** leçons. Pour chacune : le constat, le moyen le plus solide qui l'empêche (dans
+l'ordre : test, règle ESLint, ligne dans une règle de `.claude/rules/`, `CLAUDE.md` seulement si ça vaut
+partout), le fichier visé et sa vérification. Compléter une règle existante passe avant en créer une.
+Signale aussi une règle que le lot a rendue fausse ou inutile.
+Rien n'est écrit sans mon accord. Accepté : commit séparé `docs(rules): …` (ou `chore(config): …` pour
+un lint) dans la même branche. Hors du lot : issue avec le skill `backlog`. Rien à signaler : dis-le en une ligne.
+
+## 8. Ouvrir la PR
 - Ouvre la PR vers dev (`gh pr create --base dev`) et donne-moi le lien.
 - Le corps contient `Closes #N` (l'issue du lot) : elle se fermera à la fusion sur dev.
 - Dans le corps : les critères cochés, le test de chaque critère, la sortie rouge puis la sortie verte de
-  `pnpm test`, l'état de l'écran (vérifié clair/sombre ou non), et les issues ouvertes par la revue.
+  `pnpm test`, l'état de l'écran (vérifié clair/sombre ou non), les issues ouvertes par la revue, et les leçons retenues.
 - **Coche les critères dans l'issue** : réécris son corps avec `- [x]` pour chaque critère prouvé par un
   test (`gh issue edit <N> --body-file …`). Un critère non prouvé reste `- [ ]` et tu le dis.
 - **Attends la CI** : `gh pr checks <pr> --watch`. Rouge : corrige sur la branche et attends de nouveau.
