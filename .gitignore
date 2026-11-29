@@ -54,3 +54,6 @@ CLAUDE.local.md
 
 # vue du backlog générée (skill backlog-view)
 /backlog.html
+
+# sorties du MCP Playwright (captures, journaux)
+/.playwright-mcp/
