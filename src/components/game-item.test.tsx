@@ -53,16 +53,16 @@ test("lot 4 : si la suppression échoue, le message du service est affiché", ()
   expect(html).toContain('role="alert"');
 });
 
-test("lot 4, critère 3 : « Supprimer » demande confirmation sans supprimer, « Annuler » revient à la ligne", () => {
+test("lot 4, critère 3 : « Supprimer » demande confirmation sans supprimer, « Annuler » rend la ligne inchangée", () => {
   const deleteAction = vi.fn();
-  render(<GameItem game={catan} updateAction={vi.fn()} deleteAction={deleteAction} />);
+  const { container } = render(<GameItem game={catan} updateAction={vi.fn()} deleteAction={deleteAction} />);
+  const before = container.innerHTML;
 
   fireEvent.click(screen.getByRole("button", { name: "Supprimer Catan" }));
-  expect(screen.getByText("Supprimer « Catan » ? Cette action est définitive.")).toBeTruthy();
+  screen.getByText("Supprimer « Catan » ? Cette action est définitive.");
   expect(deleteAction).not.toHaveBeenCalled();
 
   fireEvent.click(screen.getByRole("button", { name: "Annuler" }));
-  expect(screen.queryByText(/Cette action est définitive/)).toBeNull();
-  expect(screen.getByRole("button", { name: "Supprimer Catan" })).toBeTruthy();
+  expect(container.innerHTML).toBe(before);
   expect(deleteAction).not.toHaveBeenCalled();
 });
