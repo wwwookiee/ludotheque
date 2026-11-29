@@ -1,8 +1,12 @@
+// @vitest-environment jsdom
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { renderToString } from "react-dom/server";
-import { expect, test } from "vitest";
+import { afterEach, expect, test, vi } from "vitest";
 import type { Game } from "@/services/games";
 import { emptyValues } from "./add-game-values";
-import { GameDeleteConfirm, GameEditForm, GameRow } from "./game-item";
+import { GameDeleteConfirm, GameEditForm, GameItem, GameRow } from "./game-item";
+
+afterEach(cleanup);
 
 const noop = () => {};
 const catan: Game = { id: "g1", name: "Catan", status: "envie", minPlayers: 3, maxPlayers: 4, duration: 60, publisher: "Kosmos", notes: "Une note" };
@@ -47,4 +51,18 @@ test("lot 4 : si la suppression échoue, le message du service est affiché", ()
   const html = confirm("Ce jeu n'existe plus.");
   expect(html).toContain("Ce jeu n&#x27;existe plus.");
   expect(html).toContain('role="alert"');
+});
+
+test("lot 4, critère 3 : « Supprimer » demande confirmation sans supprimer, « Annuler » revient à la ligne", () => {
+  const deleteAction = vi.fn();
+  render(<GameItem game={catan} updateAction={vi.fn()} deleteAction={deleteAction} />);
+
+  fireEvent.click(screen.getByRole("button", { name: "Supprimer Catan" }));
+  expect(screen.getByText("Supprimer « Catan » ? Cette action est définitive.")).toBeTruthy();
+  expect(deleteAction).not.toHaveBeenCalled();
+
+  fireEvent.click(screen.getByRole("button", { name: "Annuler" }));
+  expect(screen.queryByText(/Cette action est définitive/)).toBeNull();
+  expect(screen.getByRole("button", { name: "Supprimer Catan" })).toBeTruthy();
+  expect(deleteAction).not.toHaveBeenCalled();
 });
