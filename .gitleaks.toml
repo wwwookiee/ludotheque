@@ -1,0 +1,36 @@
+# Config gitleaks du projet, lue par la CI (.github/workflows/ci.yml) et par `gitleaks git .` en local.
+# Copie de ~/.claude/hooks/gitleaks.toml (hook check-secret-exposure.sh) : étend les règles par défaut.
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Fichiers générés : lockfiles et instantanés de tests, jamais scannés"
+paths = [
+  '''(^|/)(pnpm-lock\.yaml|package-lock\.json|yarn\.lock|bun\.lockb?|Cargo\.lock|poetry\.lock|composer\.lock|Gemfile\.lock)$''',
+  '''\.snap$''',
+]
+
+[[allowlists]]
+description = "Tests, fixtures, docs et exemples : seule la règle générique est coupée (formats connus et clés privées restent actifs)"
+targetRules = ["generic-api-key"]
+paths = [
+  '''(^|/)(__tests__|__test__|fixtures?)/''',
+  '''\.(test|spec)\.[^/]+$''',
+  '''\.md$''',
+  '''(^|/)\.env\.example$''',
+]
+
+[[allowlists]]
+description = "Valeurs qui référencent un secret au lieu de le contenir"
+regexTarget = "line"
+regexes = [
+  '''process\.env''',
+  '''os\.environ''',
+  '''import\.meta\.env''',
+  '''getenv\(''',
+  '''Deno\.env''',
+  '''\$\{''',
+  '''\$\(''',
+  '''\{\{''',
+]

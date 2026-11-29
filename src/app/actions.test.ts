@@ -34,6 +34,18 @@ test("une simple saisie refusée ne rafraîchit pas la liste", async () => {
   expect(revalidatePath).not.toHaveBeenCalled();
 });
 
+test("modification refusée pour doublon : la saisie brute est renvoyée telle quelle", async () => {
+  update.mockResolvedValue({ ok: false, error: { rule: "name-duplicate", message: "Un jeu porte déjà ce nom.", fields: ["name"] } });
+  const f = form("Catan");
+  f.set("minPlayers", "3");
+  f.set("notes", "à ressortir");
+  expect(await updateGameAction("1", prev, f)).toEqual({
+    error: "Un jeu porte déjà ce nom.",
+    fields: ["name"],
+    values: { name: "Catan", status: "", minPlayers: "3", maxPlayers: "", duration: "", minAge: "", publisher: "", notes: "à ressortir" },
+  });
+});
+
 test("suppression réussie : la liste est rafraîchie", async () => {
   remove.mockResolvedValue({ ok: true });
   expect(await deleteGameAction("1")).toEqual({ error: null });

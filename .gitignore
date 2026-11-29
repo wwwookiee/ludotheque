@@ -44,3 +44,16 @@ next-env.d.ts
 
 # base SQLite locale
 local.db*
+
+# fichiers locaux Claude Code
+.claude/settings.local.json
+CLAUDE.local.md
+
+# worktrees Claude Code
+.claude/worktrees/
+
+# vue du backlog générée (skill backlog-view)
+/backlog.html
+
+# sorties du MCP Playwright (captures, journaux)
+/.playwright-mcp/

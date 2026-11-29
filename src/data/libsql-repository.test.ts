@@ -88,3 +88,11 @@ test("lot 4, critère 4 : un jeu supprimé n'est plus dans la liste après réou
     rmSync(file, { force: true });
   }
 });
+
+test("une valeur d'un autre type (texte dans une colonne de nombre) fait échouer la lecture", async () => {
+  const client = createClient({ url: ":memory:" });
+  const repo = createLibsqlRepository(client);
+  await repo.create({ name: "Catan", key: "catan", status: "envie" });
+  await client.execute("UPDATE games SET duration = 'longue'");
+  await expect(repo.list()).rejects.toThrow("Valeur inattendue lue dans la base : longue.");
+});

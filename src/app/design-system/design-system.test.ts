@@ -15,7 +15,7 @@ test("chaque composant de ui/ figure sur /design-system", () => {
 test("chaque jeton du thème clair existe aussi en sombre", () => {
   const css = read("src/app/globals.css");
   const tokens = (start: string) => {
-    const block = css.slice(css.indexOf(start)).split("\n}")[0];
+    const block = css.slice(css.indexOf(start)).split("\n}")[0] ?? ""; // vide : light ≠ dark ou rien à comparer, le test le voit
     return [...block.matchAll(/^\s+(--[\w-]+):/gm)].map((m) => m[1]).sort();
   };
   const light = tokens(":root {");

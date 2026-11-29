@@ -1,4 +1,5 @@
 ---
+description: "Tenir /design-system à jour quand un composant ui/ ou un jeton du thème change."
 paths:
   - "src/components/**"
   - "src/app/design-system/**"

@@ -1,0 +1,3 @@
+# Fichiers ignorés par git à copier dans chaque worktree créé par Claude Code
+.env.local
+.env.turso

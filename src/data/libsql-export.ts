@@ -8,7 +8,7 @@ const COLUMNS = ["id", "name", "key", "status", "min_players", "max_players", "d
 // Les deux bases doivent avoir le schéma à jour (migrate). Refuse une cible non vide : ni doublon, ni écrasement.
 // Renvoie le nombre de jeux copiés.
 export async function exportGames(from: Client, to: Client): Promise<number> {
-  const existing = Number((await to.execute("SELECT COUNT(*) AS n FROM games")).rows[0].n);
+  const existing = Number((await to.execute("SELECT COUNT(*) AS n FROM games")).rows[0]?.n ?? 0); // COUNT renvoie toujours une ligne
   if (existing > 0) throw new Error(`La base cible contient déjà ${existing} jeu${existing > 1 ? "x" : ""} : export annulé, rien n'a été écrit.`);
 
   const { rows } = await from.execute("SELECT id, name, key, status, min_players, max_players, duration, min_age, publisher, notes FROM games");
@@ -16,7 +16,7 @@ export async function exportGames(from: Client, to: Client): Promise<number> {
   await to.batch(
     rows.map((row) => ({
       sql: "INSERT INTO games (id, name, key, status, min_players, max_players, duration, min_age, publisher, notes) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
-      args: COLUMNS.map((c) => row[c]),
+      args: COLUMNS.map((c) => row[c] ?? null), // chaque colonne est sélectionnée : ?? null ne sert qu'au typage
     })),
     "write",
   );

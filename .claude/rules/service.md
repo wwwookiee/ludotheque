@@ -1,4 +1,5 @@
 ---
+description: "Couche service : toutes les règles métier, fonctions pures, refus typés, en TDD."
 paths:
   - "src/services/**"
 ---
