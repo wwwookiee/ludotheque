@@ -1,4 +1,6 @@
 // Point d'assemblage : seul endroit qui choisit l'implémentation du stockage.
+// server-only : importer ce module depuis un composant client casse le build (Next le résout seul, sans paquet).
+import "server-only";
 import { createLibsqlRepositoryFromEnv } from "@/data/libsql-repository";
 import { addGame, normalizeKey, queryGames, removeGame, updateGame, type AddGameInput, type RawFilters } from "@/services/games";
 
