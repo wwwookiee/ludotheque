@@ -33,7 +33,7 @@ export function describeRepositoryContract(name: string, make: () => GameReposit
     test("lot 2 : un jeu sans détail n'a aucun détail", async () => {
       const repo = await make();
       await repo.create({ name: "Azul", key: "azul", status: "envie" });
-      expect(Object.keys((await repo.list())[0]).sort()).toEqual(["id", "name", "status"]);
+      expect(Object.keys((await repo.list())[0] ?? {}).sort()).toEqual(["id", "name", "status"]);
     });
 
     test("refuse une clé déjà prise avec DuplicateGameError, sans rien stocker", async () => {

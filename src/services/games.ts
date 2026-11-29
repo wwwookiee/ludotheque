@@ -105,6 +105,7 @@ export async function listGames(repo: GameRepository, filters: GameFilters = {})
 // Retire les clés valant undefined : un détail non renseigné est absent du jeu (jamais null ni undefined).
 // Les noms de champs restent vérifiés par le type de l'objet passé.
 export function omitUndefined<T extends Record<string, unknown>>(values: T): { [K in keyof T]?: Exclude<T[K], undefined> } {
+  // as : Object.fromEntries perd les clés ; le filtre garantit le type annoncé.
   return Object.fromEntries(Object.entries(values).filter(([, v]) => v !== undefined)) as { [K in keyof T]?: Exclude<T[K], undefined> };
 }
 

@@ -1,19 +1,26 @@
 import { createClient, type Client, type Row } from "@libsql/client";
-import { DuplicateGameError, omitUndefined, type Game, type GameRepository, type GameStatus, type NewGame } from "@/services/games";
+import { DuplicateGameError, isGameStatus, omitUndefined, type Game, type GameRepository, type NewGame } from "@/services/games";
 import { migrate } from "./libsql-migrate";
 
-const optional = <T>(v: T | null): T | undefined => (v === null ? undefined : v);
+// NULL devient undefined. Une colonne manquante ou d'un autre type = base ou requête corrompue : panne, pas refus.
+const num = (v: Row[string] | undefined): number | undefined => (v === null ? undefined : typeof v === "number" ? v : corrupt(v));
+const str = (v: Row[string] | undefined): string | undefined => (v === null ? undefined : typeof v === "string" ? v : corrupt(v));
+function corrupt(v: unknown): never {
+  throw new Error(`Valeur inattendue lue dans la base : ${String(v)}.`);
+}
 
 function toGame(r: Row): Game {
+  const status = str(r.status);
+  if (status === undefined || !isGameStatus(status)) return corrupt(r.status);
   const details = omitUndefined({
-    minPlayers: optional(r.min_players as number | null),
-    maxPlayers: optional(r.max_players as number | null),
-    duration: optional(r.duration as number | null),
-    minAge: optional(r.min_age as number | null),
-    publisher: optional(r.publisher as string | null),
-    notes: optional(r.notes as string | null),
+    minPlayers: num(r.min_players),
+    maxPlayers: num(r.max_players),
+    duration: num(r.duration),
+    minAge: num(r.min_age),
+    publisher: str(r.publisher),
+    notes: str(r.notes),
   });
-  return { id: String(r.id), name: String(r.name), status: r.status as GameStatus, ...details };
+  return { id: String(r.id), name: String(r.name), status, ...details };
 }
 
 // Les valeurs d'un jeu, dans l'ordre des colonnes des requêtes ci-dessous.
