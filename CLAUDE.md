@@ -76,7 +76,8 @@ finit par une section « Comment vérifier ». À retenir :
 - Le travail se fait sur `dev`, qui est aussi la branche par défaut du repo. Un `Closes #N` ne
   ferme donc l'issue que lorsqu'il arrive sur `dev`, pas lors d'une PR vers `main`.
 - La production Vercel suit `main`. Une PR de `dev` vers `main` met en ligne tout ce qui est sur
-  `dev`.
+  `dev` : elle se prépare avec `/release` (skill `release`), seulement sur demande, et la fusion reste à moi.
+- Cycle d'un lot : `/lot N` (prêt ? plan, TDD, revue avant PR, CI verte), fusion, `/backlog-validate N`, puis `/release`.
 - CI (`.github/workflows/ci.yml`) sur chaque PR et push vers `dev`/`main` : typegen, tsc, test, lint,
   et gitleaks avec `.gitleaks.toml`. `main` est protégée sur GitHub : PR obligatoire, ces deux
   vérifications vertes, pas de force push, admins compris.

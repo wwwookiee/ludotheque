@@ -60,6 +60,8 @@ Dans le worktree, détecte le projet :
 
 Plusieurs à la fois : lance tout. Aucun : dis qu'il n'y a rien à installer.
 
+Projet Next.js (`next` dans `package.json`) : lance aussi `pnpm exec next typegen` dans le worktree. Sans le dossier `.next/` qu'il crée, `tsc --noEmit` échoue sur les types générés (`LayoutProps`).
+
 **5. Les tests de référence**
 
 Lance la commande de tests du projet (celle du manifeste, ou de `CLAUDE.md`). S'ils échouent : donne les échecs, demande au membre s'il continue, et ne supprime pas le worktree.

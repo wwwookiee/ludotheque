@@ -16,7 +16,7 @@ Une PR mergée ailleurs, ou sans `Closes`, laisse l'issue ouverte.
 ## Étapes
 
 1. **L'issue.** `$ARGUMENTS` est un numéro (`4` ou `#4`). Pas de numéro : demande-le. Pas de recherche
-   par titre. `gh issue view <N> --json state,title,labels`. Déjà fermée : dis-le et passe à l'étape 4.
+   par titre. `gh issue view <N> --json state,title,labels`. Déjà fermée (par un `Closes`) : dis-le et passe à l'étape 4.
 2. **La preuve, sur `dev`.** `git fetch --quiet`, puis cherche :
    - une PR mergée qui la cite (pas `--search "<N>"` : il remonte toute PR contenant le chiffre) :
      `gh pr list --state merged --limit 200 --json number,title,baseRefName,mergedAt,body --jq '.[] | select(.body | test("#<N>\\b"))'` ;
@@ -28,16 +28,22 @@ Une PR mergée ailleurs, ou sans `Closes`, laisse l'issue ouverte.
    même si ses commits sont arrivés sur `dev` autrement : c'est le commit qui fait foi.
    **Aucune preuve : ne ferme pas.** Dis ce que tu as cherché et laisse l'utilisateur décider. Fermer une
    issue dont le code n'est pas sur `dev` cache du travail qui reste à faire.
-   Pour un lot, regarde aussi les cases du corps : des critères non cochés alors que tout est livré, signale-le.
 3. **Fermer**, en français, avec la preuve :
    `gh issue close <N> --reason completed --comment "Livré sur dev par <PR #x ou commit sha> (<date>). Fermée à la main : <pourquoi le Closes n'a pas suffi>."`
-4. **Le worktree.** Cherche-le dans `git worktree list --porcelain` : branche `<type>/<N>-…` ou dossier
+4. **Critères et relectures** (aussi pour une issue déjà fermée) :
+   - Lot : chaque critère du corps est coché (`- [x]`). Des `- [ ]` restants : liste-les et demande s'ils
+     sont prouvés (alors coche-les avec `gh issue edit`, en citant le test) ou s'ils restent à faire (alors
+     rouvre ou crée une issue, et ne présente pas le lot comme fini).
+   - Relectures ouvertes sur ce lot : `gh issue list --state open --label relecture --search "#<N>"`, plus
+     celles qui citent le lot (« Lot L », « lot L »). Liste-les : elles ne bloquent pas la fermeture, mais
+     le lot n'est propre qu'une fois traitées.
+5. **Le worktree.** Cherche-le dans `git worktree list --porcelain` : branche `<type>/<N>-…` ou dossier
    `.claude/worktrees/<N>-…`. Jamais deviné : aucun → dis-le en une ligne ; plusieurs → liste-les et demande.
    Trouvé : il doit être propre (`git -C <chemin> status --porcelain` vide) et sa branche déjà sur
    `origin/dev` (`git merge-base --is-ancestor <branche> origin/dev`). Sinon arrête et montre ce qui reste :
    une issue livrée avec du travail non fusionné est une contradiction à signaler, pas à forcer.
    Tout est bon : fais supprimer le worktree par l'agent `worktree-manager` (il ferme aussi son serveur de dev).
-5. **Compte rendu** : l'issue fermée (lien) et sa preuve, le worktree rangé ou la raison de le garder.
+6. **Compte rendu** : l'issue fermée (lien) et sa preuve, l'état des critères et des relectures, le worktree rangé ou la raison de le garder.
 
 ## Règles
 - Une issue par appel. Jamais `--reason "not planned"` ici : un abandon passe par `backlog-remove`.
