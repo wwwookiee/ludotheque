@@ -13,12 +13,11 @@ paths:
   le service ne relit pas toute la table pour vérifier les doublons.
 - Requêtes paramétrées uniquement, jamais de SQL concaténé.
 - Les erreurs de la base sont converties en erreurs du domaine : rien de libSQL ne remonte.
-- Chaque implémentation passe la même suite de tests de contrat, pour que changer de stockage
-  ne change rien à l'app. (À écrire avec la deuxième implémentation, Turso.)
+- Chaque implémentation passe la même suite de tests de contrat (`repository.contract.ts`),
+  pour que changer de stockage ne change rien à l'app.
 - Changer de stockage = une nouvelle implémentation ici + une ligne dans `src/container.ts`.
-- Le dépôt mémoire ne sert qu'aux tests et à l'exemple : il ne persiste rien. Tant que
-  `container.ts` le branche, le critère « mes jeux sont toujours là après redémarrage » n'est
-  pas rempli.
+- Le dépôt mémoire ne sert qu'aux tests : il ne persiste rien. `container.ts` branche le dépôt
+  libSQL ; y brancher le dépôt mémoire casserait « mes jeux sont toujours là après redémarrage ».
 - Les clés et l'URL de la base viennent de l'environnement, jamais du code :
   - en local, rien : sans `DATABASE_URL`, l'app utilise `file:local.db`. Ne jamais mettre les
     valeurs Turso dans `.env.local`, sinon l'app locale écrit dans la base en ligne ;
@@ -36,6 +35,6 @@ paths:
   `grep -rniE 'select|insert|update|delete|execute|batch' scripts`
 - SQL concaténé (doit ne rien afficher, aide à la relecture, pas une garantie) :
   `grep -rnE '\$\{' src/data --include='*.ts' | grep -iE 'select|insert|update|delete'`
-- `pnpm test` passe, sur chaque implémentation une fois la suite de contrat écrite.
+- `pnpm test` passe, suite de contrat comprise sur chaque implémentation (libSQL et mémoire).
 - Quelle implémentation est branchée : `cat src/container.ts`.
 - Aucun secret versionné : `git grep -nE 'authToken|libsql://' -- . ':!.env.example'`
