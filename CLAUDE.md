@@ -17,6 +17,7 @@ avant de changer une brique.
   Un test : `pnpm vitest run src/services/games.test.ts -t "doublon"`.
 - `pnpm exec tsc --noEmit` : types (pas de script dédié).
 - `pnpm lint` : ESLint, qui fait aussi respecter les couches (voir plus bas).
+- `pnpm build` : build de production Next (celui que lance Vercel).
 - `pnpm db:push` : applique le schéma sur Turso et y copie les jeux de `local.db`.
   `pnpm db:push --schema-only` : le schéma seul. Valeurs lues dans `.env.turso`.
 
@@ -47,7 +48,8 @@ présentation (`src/app`, `src/components`) → service (`src/services`) → don
 ## Règles du projet
 
 Les règles détaillées sont dans `.claude/rules/` et se chargent selon les fichiers touchés :
-`service.md`, `donnees.md`, `validation-serveur.md`, `presentation.md`, `design-system.md`. Chacune
+`service.md`, `donnees.md`, `validation-serveur.md`, `presentation.md`, `design-system.md`,
+`tests-interaction.md`, `lots.md`, `typescript.md`, `nextjs.md`. Chacune
 finit par une section « Comment vérifier ». À retenir :
 
 - Service en TDD : écrire le test, le voir échouer, puis coder. `x.ts` a son `x.test.ts` à côté.
@@ -70,10 +72,16 @@ finit par une section « Comment vérifier ». À retenir :
 
 ## Git
 
+- Ne commite et ne pousse jamais sans que je le demande.
 - Le travail se fait sur `dev`, qui est aussi la branche par défaut du repo. Un `Closes #N` ne
   ferme donc l'issue que lorsqu'il arrive sur `dev`, pas lors d'une PR vers `main`.
 - La production Vercel suit `main`. Une PR de `dev` vers `main` met en ligne tout ce qui est sur
   `dev`.
+- CI (`.github/workflows/ci.yml`) sur chaque PR et push vers `dev`/`main` : typegen, tsc, test, lint,
+  et gitleaks avec `.gitleaks.toml`. `main` est protégée sur GitHub : PR obligatoire, ces deux
+  vérifications vertes, pas de force push, admins compris.
+- Le hook `.claude/hooks/confirmer-db-push.sh` demande confirmation avant `pnpm db:push` (écrit sur
+  Turso) ; `--schema-only` passe sans question.
 - Backlog : issues GitHub. Labels `relecture` (constats de revue) et `bug` (constats de sécurité).
 - Worktrees : passer par l'agent `worktree-manager` (`.claude/agents/worktree-manager.md`). Dans ce
   repo, ses règles priment sur les règles worktree globales : dossier `.claude/worktrees/<nom>`,
