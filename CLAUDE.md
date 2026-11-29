@@ -75,3 +75,6 @@ finit par une section « Comment vérifier ». À retenir :
 - La production Vercel suit `main`. Une PR de `dev` vers `main` met en ligne tout ce qui est sur
   `dev`.
 - Backlog : issues GitHub. Labels `relecture` (constats de revue) et `bug` (constats de sécurité).
+- Worktrees : passer par l'agent `worktree-manager` (`.claude/agents/worktree-manager.md`). Dans ce
+  repo, ses règles priment sur les règles worktree globales : dossier `.claude/worktrees/<nom>`,
+  branche `<type>/<nom>`, types `feature`, `fix`, `refactor`, `chore`.
