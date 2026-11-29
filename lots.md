@@ -59,6 +59,7 @@ Je filtre la liste par statut, par nombre de joueurs N, ou par durée X. Les fil
 Je déploie l'app avec Turso comme base. Elle n'est accessible qu'à moi, et aucune version qui enfreint une règle métier ou un filtre n'est mise en ligne. Une fois en ligne, je retrouve mes jeux.
 
 - Étant donné la version en ligne, quand une personne non autorisée ouvre l'URL, alors elle n'accède ni à la liste ni aux jeux.
+- Étant donné la version en ligne, quand une personne non autorisée appelle directement une action serveur (ajout, modification, suppression), alors l'appel est refusé et la base n'est pas modifiée. Voir #17.
 - Étant donné la version en ligne, quand je suis autorisé, alors je consulte, ajoute, modifie et supprime des jeux comme en local.
 - Étant donné une modification qui enfreint une règle métier ou un filtre, quand je la pousse, alors la CI échoue (lint, tsc, tests) et rien n'est mis en ligne.
 - Étant donné des jeux en ligne, quand je redéploie, alors mes jeux sont toujours là.
